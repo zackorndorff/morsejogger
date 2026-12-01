@@ -36,6 +36,8 @@ bash scripts/sandbox_build.sh ios
 
 `test` runs the package tests. `host` runs the checks that live outside the SwiftPM test target (`SessionDriver` contract tests, settings store and SCP data service checks, and the JSON-lines CLI); run it after touching `SessionDriver.swift`, `SettingsStore.swift`, `SCPDataService.swift` or the CLI. `ios` compiles the app against the installed Apple SDK from a disposable project copy; it does not run the app. Run `test` and `ios` before committing a change that touches the core or the app. None of these tells you what a change sounds like or how the keyboard behaves: say so when a change needs a try on a device.
 
+CI (`.github/workflows/ci.yml`) runs the package tests on Linux (`swift test --parallel` in the `swift:6.2.4` image), then `host` and `ios` on macOS. macOS minutes are limited: keep anything that does not need Apple's SDKs in the Linux job. Changes to Markdown files and `docs/` alone do not start CI.
+
 On a Mac with Xcode, `iOS/MorseJogger.xcodeproj` opens and runs directly (iOS 17 or later) once `iOS/Local.xcconfig` exists: copy `iOS/Local.xcconfig.example` and set `SCP_CONTACT`, the address sent in the SCP download's User-Agent, and `DEVELOPMENT_TEAM`, your Apple team ID (needed only to sign for a device). The file is gitignored and the build fails without it; `sandbox_build.sh` supplies an empty one when it is missing. `SCPDataService` never sends a request without the app version (`MARKETING_VERSION`) in the User-Agent. `scripts/mac_acceptance.sh` builds for the simulator; `scripts/wasm_acceptance.sh` cross-builds the WASI host when a matching Swift WebAssembly SDK is installed.
 
 ## Working with MRCE

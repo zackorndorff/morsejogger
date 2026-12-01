@@ -1,9 +1,12 @@
 name: CI
 
+# Documentation-only changes do not need a build.
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**']
 
 permissions:
   contents: read
@@ -13,24 +16,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  macos:
-    name: Package tests, host checks and iOS build
-    runs-on: macos-15
-    timeout-minutes: 45
+  # The package tests run on Linux, which does not use the limited macOS
+  # minutes. Debug with --parallel is the fastest measured option: an
+  # optimised build with asserts kept on compiles for much longer than it
+  # saves in test time.
+  package-tests:
+    name: Package tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2.4
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
 
-      - uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
+      - name: Build
+        run: swift build --build-tests
 
-      - name: Toolchain
+      - name: Test
+        run: swift test --skip-build --parallel
+
+  # Only what needs Apple's SDKs runs on macOS, and only after the package
+  # tests pass.
+  macos:
+    name: Host checks and iOS build (macOS)
+    needs: package-tests
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode
         run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s /Applications/Xcode_26.3.app
           xcodebuild -version
           swift --version
-
-      - name: Package tests
-        run: bash scripts/sandbox_build.sh test
 
       - name: Host checks
         run: bash scripts/sandbox_build.sh host

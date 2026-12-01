@@ -68,6 +68,8 @@ while let line=readLine() {
         default:break
         }
         let result=Response(snapshot:game.snapshot,events:game.drainEvents(),log:game.log,error:responseError)
-        if let string=String(data:try encoder.encode(result),encoding:.utf8){print(string);fflush(stdout)}
-    }catch{print("{\"error\":\"Invalid JSON or request\"}");fflush(stdout)}
+        // fflush(nil) flushes stdout without naming Glibc's mutable `stdout`
+        // global, which Swift 6 rejects as not concurrency-safe on Linux.
+        if let string=String(data:try encoder.encode(result),encoding:.utf8){print(string);fflush(nil)}
+    }catch{print("{\"error\":\"Invalid JSON or request\"}");fflush(nil)}
 }
