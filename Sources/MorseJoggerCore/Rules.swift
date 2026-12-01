@@ -358,6 +358,22 @@ public enum ContestRules {
             switch c { case "T": "0"; case "O": includingO ? "0" : "O"; case "A": "1"; case "N": "9"; default: c }
         })
     }
+    /// The copied exchange as it is stored in the log. ARRL 10m is the one
+    /// contest whose exchange box keeps cut letters as typed (MRCE gives it
+    /// `etGenericField`, which `TMainForm.Edit3KeyPress` does not map), so a
+    /// caller's serial can be copied as "7T". MRCE turns T, A and N into
+    /// 0, 1 and 9 when the contact is saved, for a station that sends a serial
+    /// (`TContest.SaveEnteredExchToQso`, `Exch2AsSerialNR`), and its log shows
+    /// the result. Every other contest is returned unchanged.
+    public static func loggedReceivedExchange(_ s:ContestSettings, received:String, callerCall:String) -> String {
+        let call=normalizeCall(callerCall)
+        guard s.contest == .arrl10, !call.isEmpty, !call.hasSuffix("/MM"),
+              !callMeta(call,settings:s).isARRL10Local else { return received }
+        var words=tokens(received)
+        guard let last=words.last else { return received }
+        words[words.count-1]=reduceCutDigits(last,includingO:false)
+        return words.joined(separator:" ")
+    }
     /// MRCE's Enter path checks that exchange fields are present and have the
     /// expected contest structure before sending TU. Value correctness is
     /// diagnosed later, when the QSO is checked against the caller's exchange.
@@ -489,7 +505,8 @@ public enum ContestRules {
                 // IARU zone or society, ALLJA, ACAG, states and ITU regions.
                 default: reading = .exact
                 }
-                compare(DiagnosticText.exchange,rx.first,ref.first,reading)
+                // Log.CheckExch2 reports a wrong ARRL 10m serial as leNR.
+                compare(reading == .serialReduced ? DiagnosticText.serial : DiagnosticText.exchange,rx.first,ref.first,reading)
             }
         }
         return ExchangeCheck(valid:errors.isEmpty,errors:errors)

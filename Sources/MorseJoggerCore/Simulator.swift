@@ -1824,6 +1824,7 @@ public final class ContestSimulator {
             let parsed=SweepstakesParser.parse(call:copied,exchange:rx)
             if parsed.complete {copied=parsed.call;rx="\(parsed.serial) \(parsed.precedence) \(parsed.correctedCall.isEmpty ? "" : parsed.correctedCall+" ")\(parsed.check) \(parsed.section)"}
         }
+        rx=ContestRules.loggedReceivedExchange(settings,received:rx,callerCall:st.call)
         let check=ContestRules.checkExchange(settings,received:rx,expected:st.exchange,callerCall:st.call)
         let existing=log.first(where:{$0.id==(rowID ?? 0)})
         let dupe=log.contains(where:{$0.id != rowID && $0.call==st.call && $0.correct})

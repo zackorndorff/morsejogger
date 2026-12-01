@@ -101,6 +101,39 @@ final class ContestExchangeAuditTests: XCTestCase {
         XCTAssertTrue(ContestRules.checkExchange(dx, received: "599 TT9", expected: "599 009", callerCall: "DL1ABC").valid)
     }
 
+    /// TContest.SaveEnteredExchToQso stores a DX caller's ARRL 10m serial with
+    /// T, A and N reduced; Log.CheckExch2 reports a wrong one as a number error.
+    func testARRL10LogsCutSerialAsDigitsAndNamesSerialErrors() throws {
+        let home = settings(.arrl10, call: "K1ABC")
+        XCTAssertEqual(ContestRules.loggedReceivedExchange(home, received: "599 7T", callerCall: "DL1ABC"), "599 70")
+        XCTAssertEqual(ContestRules.loggedReceivedExchange(home, received: "599 A4N", callerCall: "DL1ABC"), "599 149")
+        XCTAssertEqual(ContestRules.loggedReceivedExchange(home, received: "7T", callerCall: "DL1ABC"), "70")
+        // States, provinces and maritime regions are logged as typed.
+        XCTAssertEqual(ContestRules.loggedReceivedExchange(home, received: "599 TN", callerCall: "K4ABC"), "599 TN")
+        XCTAssertEqual(ContestRules.loggedReceivedExchange(home, received: "599 NT", callerCall: "VE3ABC"), "599 NT")
+        XCTAssertEqual(ContestRules.loggedReceivedExchange(home, received: "599 3", callerCall: "K1ABC/MM"), "599 3")
+        // Other contests are untouched.
+        XCTAssertEqual(ContestRules.loggedReceivedExchange(settings(.cwt), received: "JOHN 1T", callerCall: "DL1ABC"), "JOHN 1T")
+
+        XCTAssertEqual(ContestRules.checkExchange(home, received: "599 6B", expected: "599 66", callerCall: "DL1ABC").errors,
+                       [DiagnosticText.serial])
+        XCTAssertEqual(ContestRules.checkExchange(home, received: "599 MA", expected: "599 TN", callerCall: "K4ABC").errors,
+                       [DiagnosticText.exchange])
+
+        var s = home
+        s.customCalls = ["DL1ABC"]
+        let game = ContestSimulator(settings: s)
+        game.start()
+        game.tick(6.0 * 512.0 / 11025.0)
+        let st = try XCTUnwrap(game.pileup.first)
+        let serial = try XCTUnwrap(st.exchange.split(separator: " ").last.map(String.init))
+        let cut = serial.replacingOccurrences(of: "0", with: "T").replacingOccurrences(of: "9", with: "N")
+        game.command(.saveOnly, call: st.call, exchange: "599 \(cut)")
+        let row = try XCTUnwrap(game.log.first)
+        XCTAssertEqual(row.received, st.exchange)
+        XCTAssertTrue(row.exchangeErrors.isEmpty)
+    }
+
     func testReportAndNumericComparisonAreContestSpecific() {
         for contest in ContestID.allCases where contest.definition.usesRST {
             let s = settings(contest)
