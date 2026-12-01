@@ -54,7 +54,8 @@ public struct ContestDefinition: Sendable {
         switch id {
         case .wpx, .hst: "Serial received"
         case .cqww: "CQ zone"
-        case .arrldx, .arrl10: "State / power / serial"
+        case .arrldx: "State / power"
+        case .arrl10: "State / serial / ITU region"
         case .fieldday: "Class + section"
         case .sweepstakes: "NR PREC CALL CK SEC"
         case .naqp, .sst: "Name + state"
