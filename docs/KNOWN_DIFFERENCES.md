@@ -3,7 +3,7 @@
 This is the list to read before starting another comparison with Morse Runner Community Edition (MRCE, pinned at `304e51aece5a17f4cba548527816a385a8f6f814`, see `tools/mrce-oracle/README.md`). Everything here was found and deliberately left, or has not been compared yet.
 
 - Differences that are **deliberate** are in `docs/INTENTIONAL_DIFFERENCES.md`.
-- Differences that were **found and fixed** are in `FABLE_REVIEW.md`, audit by audit.
+- Differences that were **found and fixed** up to 2026-11-16 are in `FABLE_REVIEW.md`, audit by audit (a closed record); later fixes are in the commit history.
 - Differences in **where callers and their exchanges come from** are in `docs/CALLSIGN_DATA.md`, with the decisions still open.
 
 When one of these is fixed or made deliberate, remove it from this file. When a new difference is found and not fixed, add it here.

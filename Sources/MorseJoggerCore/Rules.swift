@@ -374,6 +374,17 @@ public enum ContestRules {
         words[words.count-1]=reduceCutDigits(last,includingO:false)
         return words.joined(separator:" ")
     }
+    /// The expected exchange as the log shows it. MRCE's correction for a wrong
+    /// ARRL 10m serial is the true serial padded to three digits
+    /// (`Log.CheckExch2`, `leNR`: `format('%.3d', [TrueNR])`), so "599 66" is
+    /// shown as "599 066". Every other case is returned unchanged.
+    public static func loggedExpectedExchange(_ s:ContestSettings, expected:String, errors:[String]) -> String {
+        guard s.contest == .arrl10, errors.contains(DiagnosticText.serial) else { return expected }
+        var words=tokens(expected)
+        guard let last=words.last, let serial=Int(last) else { return expected }
+        words[words.count-1]=String(format:"%03d",serial)
+        return words.joined(separator:" ")
+    }
     /// MRCE's Enter path checks that exchange fields are present and have the
     /// expected contest structure before sending TU. Value correctness is
     /// diagnosed later, when the QSO is checked against the caller's exchange.

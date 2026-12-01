@@ -1841,13 +1841,14 @@ public final class ContestSimulator {
             ? (stationAcceptsTU ? "\(DiagnosticText.callNotePrefix) copied \(copied); station logged \(st.call)" : "NIL — station did not log this call")
             : !stationAcceptsTU ? "NIL — station did not log this call"
             : dupe ? "DUP — already worked" : check.valid ? "Verified" : "Exchange error: \(check.errors.joined(separator:", "))"
+        let shownExpected=ContestRules.loggedExpectedExchange(settings,expected:st.exchange,errors:check.errors)
         let id=rowID ?? allocateQSOEntryID()
         // A deferred TU adjudication may update verification, but the contact
         // facts belong to the instant the operator saved the QSO.
         let entry=QSOEntry(id:id,at:existing?.at ?? clock,call:existing?.call ?? st.call,
                            copiedCall:existing?.copiedCall ?? copied,
                            sent:existing?.sent ?? ContestRules.sentExchange(settings,ownSerial:ownSerialCounter.value),
-                           received:existing?.received ?? rx,expected:existing?.expected ?? st.exchange,
+                           received:existing?.received ?? rx,expected:existing?.expected ?? shownExpected,
                            correct:correct,points:pts,multipliers:rule.multipliers,note:note,dupe:dupe,
                            callError:copied != st.call || !stationAcceptsTU,
                            exchangeErrors:existing?.exchangeErrors ?? check.errors,wpm:existing?.wpm ?? st.wpm)
@@ -1856,7 +1857,7 @@ public final class ContestSimulator {
         if !wasCounted && ownSerialAffectsSentExchange {ownSerialCounter.advanceAfterSavedContact()}
         if stationAcceptsTU && !completed.contains(where:{$0.call==st.call}) {completed.append(st)}
         sessionDrainUntil=clock+15
-        emit(.notice,correct ? "\(st.call) logged ✓ \(pts) QSO pts." : "\(st.call): \(note). Expected \(st.exchange)")
+        emit(.notice,correct ? "\(st.call) logged ✓ \(pts) QSO pts." : "\(st.call): \(note). Expected \(shownExpected)")
         if stationAcceptsTU {
             if let index=pileup.firstIndex(where:{$0.call==st.call}) {_ = operatorMessage(index,input:.tu)}
             pileup.removeAll(where:{$0.call==st.call})

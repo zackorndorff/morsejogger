@@ -583,15 +583,3 @@ Differences found and not addressed are now kept in `docs/KNOWN_DIFFERENCES.md`,
 - **Pitch quantisation removed** at the owner's request; it had been added on 2026-11-15 for fidelity. Now an intentional difference in the README.
 - **Audio session** is plain playback (it no longer mixes with other apps' audio). **One audio queue** in place of two. The clean-up timer is gone (finished programs are released at the next publish), buffer sizes are derived from named counts, and per-session audio maps are cleared at shutdown.
 
-
-### ARRL 10m exchanges, 2026-12-01
-
-Prompted by an exported log where DX serials copied as `7T`, `16T` and `N2` were verified but listed next to `599 70`, `599 160` and `599 92`.
-
-- **Checked and consistent with MRCE:** who sends what (`TArrl10m.GetExchangeTypesByCall`), DX serials drawn from 1–175 (`GetRandomSerialNR`, `snStartContest`), the cut numbers in `TStation.NrAsText` (0→T at 98%, 9→N at 97%), the exchange box keeping letters as typed (`etGenericField` is not mapped in `TMainForm.Edit3KeyPress`), and the comparison after T, A and N are reduced.
-- **Logged serial now stored in digits.** `TContest.SaveEnteredExchToQso` stores a serial-sending caller's exchange with T, A and N replaced, and MRCE's log shows that value. Ours kept the typed letters. `ContestRules.loggedReceivedExchange`.
-- **A wrong ARRL 10m serial is now a serial error** (`Log.CheckExch2`, `leNR`), not "Exchange". The log's diagnosis reads NR, as for other serials.
-- **Settings label.** ARRL DX and ARRL 10m shared "State / power / serial", which fits neither. Now "State / power" and "State / serial / ITU region".
-- **Not changed:** MRCE shows the correction padded to three digits (`%.3d`); our log's expected value is not padded. N1MM Logger+ reportedly does not convert cut numbers in ARRL 10m's mixed exchange box; its documentation could not be reached from the review environment, so this was not followed.
-
-`ContestExchangeAuditTests.testARRL10LogsCutSerialAsDigitsAndNamesSerialErrors`. Not compiled or run here: the review environment had no Swift toolchain.
