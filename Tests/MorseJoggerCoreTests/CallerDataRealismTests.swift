@@ -11,11 +11,14 @@ import XCTest
 /// downloaded Super Check Partial file) or nothing at all.
 final class CallerDataRealismTests: XCTestCase {
     /// A small worldwide list standing in for MASTER.SCP: 20 US/Canada, 20 elsewhere.
-    private static let worldwide: [String] =
+    /// Two typed halves: Xcode 26.3 cannot type-check the joined expression in time.
+    private static let usCanada: [String] =
         "K1ABC W6XYZ N4OGW VE3NEA VA7XX K0XX W9ZZ N2AA K5TT W8LNS WB6ACK KC5ARZ AA1A K7SS W3LPL N6RO K4BAI VE2FK VE6SV W0AIH"
-            .split(separator: " ").map(String.init) +
+            .split(separator: " ").map(String.init)
+    private static let elsewhere: [String] =
         "DL1ABC G3ABC JA1XYZ JH4UYB PY2AVE VK3ABC ZL2M 9A1A S51A EA8AB UA3ABC OH2BH F5XYZ I1ZA 4X6TT LU1ABC JR7ABC JE1CKA SM5XYZ ON4UN"
             .split(separator: " ").map(String.init)
+    private static let worldwide: [String] = usCanada + elsewhere
 
     private func callers(_ contest: ContestID, count: Int = 2_000, list: Bool = true, myCall: String = "K1ZZ") -> [Station] {
         var settings = ContestSettings()
