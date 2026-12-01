@@ -120,6 +120,13 @@ final class ContestExchangeAuditTests: XCTestCase {
         XCTAssertEqual(ContestRules.checkExchange(home, received: "599 MA", expected: "599 TN", callerCall: "K4ABC").errors,
                        [DiagnosticText.exchange])
 
+        // Log.CheckExch2 gives the correction as format('%.3d', [TrueNR]).
+        XCTAssertEqual(ContestRules.loggedExpectedExchange(home, expected: "599 66", errors: [DiagnosticText.serial]), "599 066")
+        XCTAssertEqual(ContestRules.loggedExpectedExchange(home, expected: "599 1234", errors: [DiagnosticText.serial]), "599 1234")
+        XCTAssertEqual(ContestRules.loggedExpectedExchange(home, expected: "599 66", errors: []), "599 66")
+        XCTAssertEqual(ContestRules.loggedExpectedExchange(home, expected: "599 66", errors: [DiagnosticText.rst]), "599 66")
+        XCTAssertEqual(ContestRules.loggedExpectedExchange(settings(.wpx), expected: "599 66", errors: [DiagnosticText.serial]), "599 66")
+
         var s = home
         s.customCalls = ["DL1ABC"]
         let game = ContestSimulator(settings: s)
@@ -131,7 +138,18 @@ final class ContestExchangeAuditTests: XCTestCase {
         game.command(.saveOnly, call: st.call, exchange: "599 \(cut)")
         let row = try XCTUnwrap(game.log.first)
         XCTAssertEqual(row.received, st.exchange)
+        XCTAssertEqual(row.expected, st.exchange)
         XCTAssertTrue(row.exchangeErrors.isEmpty)
+
+        let wrongGame = ContestSimulator(settings: s)
+        wrongGame.start()
+        wrongGame.tick(6.0 * 512.0 / 11025.0)
+        let wrong = try XCTUnwrap(wrongGame.pileup.first)
+        let trueSerial = try XCTUnwrap(Int(try XCTUnwrap(wrong.exchange.split(separator: " ").last)))
+        wrongGame.command(.saveOnly, call: wrong.call, exchange: "599 \(trueSerial == 1 ? 2 : 1)")
+        let wrongRow = try XCTUnwrap(wrongGame.log.first)
+        XCTAssertEqual(wrongRow.exchangeErrors, [DiagnosticText.serial])
+        XCTAssertEqual(wrongRow.expected, "599 " + String(format: "%03d", trueSerial))
     }
 
     func testReportAndNumericComparisonAreContestSpecific() {

@@ -42,11 +42,16 @@ On a Mac with Xcode, `iOS/MorseJogger.xcodeproj` opens and runs directly (iOS 17
 
 - Fidelity to MRCE is the goal unless `docs/INTENTIONAL_DIFFERENCES.md` lists the difference. Read the Pascal source for the behaviour in question before changing it, and name the procedure in a comment or test.
 - The pinned MRCE commit is in `tools/mrce-oracle/README.md`. Where a unit compiles under FPC, check against compiled Pascal rather than a reading of it.
-- Three documents record the state of the comparison. Keep them current when behaviour changes:
+- Two documents record the state of the comparison. Keep them current when behaviour changes:
   - `docs/INTENTIONAL_DIFFERENCES.md`: deliberate differences.
   - `docs/KNOWN_DIFFERENCES.md`: differences found and not addressed, and what has not been compared.
-  - `FABLE_REVIEW.md`: the log of what was compared, found and fixed.
+- The reference is MRCE. A difference from N1MM Logger+ or another program is not a known difference while we match MRCE; it becomes one only if we choose to follow that program instead.
+- `FABLE_REVIEW.md` is the closed record of an earlier review, kept for reference. Do not add to it. Record what a change compared and fixed in its commit message and pull request.
 - `docs/CALLSIGN_DATA.md` covers where callers come from. Do not bundle or fetch MRCE's call-history or entity files, or add any other data source, without the owner's decision; the licensing is unresolved.
+
+## Release notes
+
+`RELEASE_NOTES.md` holds the App Store "What's New" text for each build. When a change is one a player would notice, add a line for it under "Unreleased" in the same commit, written for players in plain text (no Markdown inside the notes). Leave out refactors, tests, build scripts and documentation. The owner renames "Unreleased" to the version and build number when a build is uploaded.
 
 ## Implementation notes
 
