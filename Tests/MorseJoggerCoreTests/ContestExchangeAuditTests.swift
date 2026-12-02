@@ -118,7 +118,7 @@ final class ContestExchangeAuditTests: XCTestCase {
         XCTAssertEqual(ContestRules.checkExchange(home, received: "599 6B", expected: "599 66", callerCall: "DL1ABC").errors,
                        [DiagnosticText.serial])
         XCTAssertEqual(ContestRules.checkExchange(home, received: "599 MA", expected: "599 TN", callerCall: "K4ABC").errors,
-                       [DiagnosticText.exchange])
+                       [DiagnosticText.state])
 
         // Log.CheckExch2 gives the correction as format('%.3d', [TrueNR]).
         XCTAssertEqual(ContestRules.loggedExpectedExchange(home, expected: "599 66", errors: [DiagnosticText.serial]), "599 066")
@@ -150,6 +150,44 @@ final class ContestExchangeAuditTests: XCTestCase {
         let wrongRow = try XCTUnwrap(wrongGame.log.first)
         XCTAssertEqual(wrongRow.exchangeErrors, [DiagnosticText.serial])
         XCTAssertEqual(wrongRow.expected, "599 " + String(format: "%03d", trueSerial))
+    }
+
+    /// Each wrong field is named, and coded, as Log.CheckExch1 and CheckExch2
+    /// name it in MRCE.
+    func testWrongFieldIsNamedAsMRCENamesIt() {
+        func code(_ contest: ContestID, _ received: String, _ expected: String, call: String = "", my: String = "VE3NEA") -> String {
+            let errors = ContestRules.checkExchange(settings(contest, call: my), received: received, expected: expected, callerCall: call).errors
+            let entry = QSOEntry(id: 1, at: 0, call: "K1ABC", copiedCall: "K1ABC", sent: "", received: received, expected: expected,
+                                 correct: false, points: 0, multipliers: [], note: "", dupe: false, callError: false,
+                                 exchangeErrors: errors, wpm: 25)
+            return errors.isEmpty ? "OK" : entry.diagnosis.code
+        }
+        XCTAssertEqual(code(.wpx, "599 12", "599 13"), "NR")
+        XCTAssertEqual(code(.hst, "599 12", "599 13"), "NR")
+        XCTAssertEqual(code(.cqww, "599 4", "599 5"), "ZN")
+        XCTAssertEqual(code(.cqww, "579 5", "599 5"), "RST")
+        XCTAssertEqual(code(.arrldx, "599 MA", "599 ME", my: "DL1ABC"), "ST")
+        XCTAssertEqual(code(.arrldx, "599 KW", "599 100"), "PWR")
+        XCTAssertEqual(code(.arrl10, "599 MA", "599 ME", call: "K1ABC", my: "K1ZZ"), "ST")
+        XCTAssertEqual(code(.arrl10, "599 12", "599 13", call: "DL1ABC", my: "K1ZZ"), "NR")
+        XCTAssertEqual(code(.arrl10, "599 2", "599 3", call: "K1ABC/MM", my: "K1ZZ"), "ZN")
+        XCTAssertEqual(code(.iaru, "599 7", "599 8"), "ZN")
+        XCTAssertEqual(code(.iaru, "599 RAC", "599 ARRL"), "SOC")
+        XCTAssertEqual(code(.allja, "599 11H", "599 10H"), "NR")
+        XCTAssertEqual(code(.acag, "599 1003H", "599 1002H"), "NR")
+        XCTAssertEqual(code(.fieldday, "2A CT", "3A CT"), "CL")
+        XCTAssertEqual(code(.fieldday, "3A RI", "3A CT"), "SEC")
+        XCTAssertEqual(code(.naqp, "JOE CT", "JO CT"), "NAME")
+        XCTAssertEqual(code(.naqp, "JO RI", "JO CT"), "ST")
+        XCTAssertEqual(code(.naqp, "JO DL", "JO"), "ST")
+        XCTAssertEqual(code(.naqp, "JO DX", "JO"), "OK")
+        XCTAssertEqual(code(.sst, "JO RI", "JO CT"), "QTH")
+        XCTAssertEqual(code(.cwt, "JO 124", "JO 123"), "NR")
+        XCTAssertEqual(code(.cwt, "JO RI", "JO CT"), "QTH")
+        XCTAssertEqual(code(.sweepstakes, "12 B K1ABC 72 CT", "12 A K1ABC 72 CT"), "PREC")
+        XCTAssertEqual(code(.sweepstakes, "12 A K1ABC 71 CT", "12 A K1ABC 72 CT"), "CHK")
+        XCTAssertEqual(code(.sweepstakes, "12 A K1ABC 72 RI", "12 A K1ABC 72 CT"), "SEC")
+        XCTAssertEqual(code(.pota, "599 MA", "599 ME"), "ST")
     }
 
     func testReportAndNumericComparisonAreContestSpecific() {
