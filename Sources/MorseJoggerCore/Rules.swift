@@ -486,16 +486,29 @@ public enum ContestRules {
                 return ExchangeCheck(valid:false,errors:["SS format: NR PREC [CALL] CHECK SECTION"])
             }
             let withCall = rx.count == 5
-            compare(DiagnosticText.serial,rx[0],ref[0],.digits);compare("Precedence",rx[1],ref[1])
-            if withCall {compare("Call",rx[2],ref[2])}
-            compare("Check",rx[withCall ? 3 : 2],ref[3],.digits)
-            compare("Section",rx[withCall ? 4 : 3],ref[4])
+            compare(DiagnosticText.serial,rx[0],ref[0],.digits);compare(DiagnosticText.precedence,rx[1],ref[1])
+            if withCall {compare(DiagnosticText.call,rx[2],ref[2])}
+            compare(DiagnosticText.check,rx[withCall ? 3 : 2],ref[3],.digits)
+            compare(DiagnosticText.section,rx[withCall ? 4 : 3],ref[4])
         case .naqp where ref.count == 1:
-            compare("First field",rx.first,ref.first)
-            if rx.count > 2 || (rx.count == 2 && rx[1] != "DX") {errors.append("Second field")}
+            // etNaQpNonNaExch2: nothing, or DX, is right for a non-NA caller.
+            compare(DiagnosticText.name,rx.first,ref.first)
+            if rx.count > 2 || (rx.count == 2 && rx[1] != "DX") {errors.append(DiagnosticText.state)}
         case .fieldday,.naqp,.sst,.cwt:
-            compare("First field",rx.first,ref.first)
-            if ref.count > 1 {compare("Second field",rx.dropFirst().first,ref.dropFirst().first)}
+            // Log.CheckExch1 and CheckExch2: CL and SEC in Field Day; NAME,
+            // then ST (NAQP), QTH (SST) or NR or QTH (CWT, by what was sent).
+            compare(s.contest == .fieldday ? DiagnosticText.fdClass : DiagnosticText.name,rx.first,ref.first)
+            if ref.count > 1 {
+                let second=ref[1]
+                let title:String
+                switch s.contest {
+                case .fieldday: title=DiagnosticText.section
+                case .naqp: title=DiagnosticText.state
+                case .cwt: title=second.allSatisfy({$0.isNumber}) ? DiagnosticText.number : DiagnosticText.location
+                default: title=DiagnosticText.location
+                }
+                compare(title,rx.dropFirst().first,second)
+            }
             if rx.count != ref.count { errors.append("Field count") }
         default:
             if rx.count != 1 || ref.count != 1 { errors.append("Exchange format") }
@@ -505,7 +518,7 @@ public enum ContestRules {
                     value.replacingOccurrences(of:"T",with:"0").replacingOccurrences(of:"O",with:"0")
                         .replacingOccurrences(of:"A",with:"1").replacingOccurrences(of:"N",with:"9")
                 }
-                compare(DiagnosticText.exchange,power(received),power(expected))
+                compare(DiagnosticText.power,power(received),power(expected))
             } else {
                 let reading:Reading
                 switch s.contest {
@@ -516,8 +529,22 @@ public enum ContestRules {
                 // IARU zone or society, ALLJA, ACAG, states and ITU regions.
                 default: reading = .exact
                 }
-                // Log.CheckExch2 reports a wrong ARRL 10m serial as leNR.
-                compare(reading == .serialReduced ? DiagnosticText.serial : DiagnosticText.exchange,rx.first,ref.first,reading)
+                // The field Log.CheckExch2 names for each contest.
+                let expectedField=ref.first ?? ""
+                let numeric = !expectedField.isEmpty && expectedField.allSatisfy({$0.isNumber})
+                let title:String
+                switch s.contest {
+                case .wpx,.hst: title=DiagnosticText.serial
+                case .cqww: title=DiagnosticText.zone
+                case .iaru: title=numeric ? DiagnosticText.zone : DiagnosticText.society
+                case .allja,.acag: title=DiagnosticText.number
+                case .arrl10:
+                    title=normalizeCall(callerCall).hasSuffix("/MM") ? DiagnosticText.zone
+                        : reading == .serialReduced ? DiagnosticText.serial : DiagnosticText.state
+                // ARRL DX states and POTA locations.
+                default: title=DiagnosticText.state
+                }
+                compare(title,rx.first,ref.first,reading)
             }
         }
         return ExchangeCheck(valid:errors.isEmpty,errors:errors)

@@ -61,8 +61,8 @@ public struct ContestDefinition: Sendable {
         case .naqp, .sst: "Name + state"
         case .cwt: "Name + number/state"
         case .iaru: "ITU zone / society"
-        case .allja: "Prefecture"
-        case .acag: "City / county code"
+        case .allja: "Prefecture + power"
+        case .acag: "City / county code + power"
         case .pota: "599 + state"
         }
     }

@@ -1113,7 +1113,9 @@ final class LiveSimulatorUXTests: XCTestCase {
         XCTAssertEqual(record(dupe:true).diagnosis.code,"DUP")
         XCTAssertEqual(record(errors:["Serial"]).diagnosis.code,"NR")
         XCTAssertEqual(record(errors:["RST"]).diagnosis.code,"RST")
-        XCTAssertEqual(record(errors:["Section"]).diagnosis.code,"EXCH")
+        XCTAssertEqual(record(errors:["Section"]).diagnosis.code,"SEC")
+        XCTAssertEqual(record(errors:["Exchange"]).diagnosis.code,"NR","older logs named a wrong serial Exchange")
+        XCTAssertEqual(record(errors:["Field count"]).diagnosis.code,"EXCH")
         XCTAssertTrue(record(errors:["Serial"]).diagnosis.explanation.contains("599 003"))
         XCTAssertEqual(record().diagnosis.code,"OK")
     }
@@ -1122,7 +1124,7 @@ final class LiveSimulatorUXTests: XCTestCase {
         let rst=ContestRules.checkExchange(s,received:"579 003",expected:"599 003")
         XCTAssertEqual(rst.errors,["RST"])
         let serial=ContestRules.checkExchange(s,received:"599 004",expected:"599 003")
-        XCTAssertEqual(serial.errors,["Exchange"])
+        XCTAssertEqual(serial.errors,["Serial"])
         XCTAssertTrue(ContestRules.checkExchange(s,received:"003",expected:"599 003").valid)
         XCTAssertEqual(ContestRules.checkExchange(s,received:"5NN 003",expected:"599 003").errors,["RST"],
                        "the report is logged in digits, as in MRCE")
