@@ -8,7 +8,8 @@ Changes merged since the last build go under "Unreleased". When a build is uploa
 
 - ARRL 10 Meter: a DX station's serial number that you copy with cut numbers (for example 7T for 70) is now logged as digits, so the log no longer shows it next to the expected value as if it were wrong.
 - ARRL 10 Meter: a wrong serial number is now reported as a serial number error, and the correct one is shown with three digits (for example 066).
-- The settings screen now describes the ARRL DX exchange as state or power, and the ARRL 10 Meter exchange as state, serial number or ITU region.
+- The settings screen now describes the ARRL DX exchange as state or power, the ARRL 10 Meter exchange as state, serial number or ITU region, and the ALL JA and ACAG exchanges as including the power letter.
+- In every contest, a mistake in the log now names the part of the exchange you got wrong, as Morse Runner does: for example ZN for a CQ zone, ST for a state, PWR for power, NAME for a name and CL for a Field Day class. Before, most of these showed NR or EXCH.
 
 ## 0.0.2 (2)
 

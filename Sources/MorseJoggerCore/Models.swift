@@ -359,8 +359,10 @@ public extension QSOEntry {
         }
         if dupe {return QSODiagnosis(code:"DUP",explanation:"Duplicate: this callsign was already worked and verified.")}
         if !exchangeErrors.isEmpty {
+            // MRCE reports the first field in error: the report, then the
+            // exchange fields in the order they are sent.
             let rst=exchangeErrors.contains(where:{$0.uppercased().contains(DiagnosticText.rst)})
-            let code=rst ? "RST" : (exchangeErrors.contains(DiagnosticText.exchange) || exchangeErrors.contains(DiagnosticText.serial) ? "NR" : "EXCH")
+            let code=rst ? "RST" : DiagnosticText.code(for:exchangeErrors[0])
             return QSODiagnosis(code:code,explanation:"Exchange differs: copied \(received), expected \(expected). Check \(exchangeErrors.joined(separator:", ")).")
         }
         return QSODiagnosis(code:"OK",explanation:"Copied callsign and exchange match the station's logged values.")
